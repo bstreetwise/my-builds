@@ -1,0 +1,134 @@
+version: '3.8'
+# Zaka Platform - Bitcoin Escrow for Zimbabwe
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: escrow-postgres
+    environment:
+      POSTGRES_USER: escrow_user
+      POSTGRES_PASSWORD: escrow_password_change_me
+      POSTGRES_DB: escrow_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U escrow_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: escrow-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  lnd:
+    image: lightningnetwork/lnd:latest-bitcoin
+    container_name: escrow-lnd
+    environment:
+      LND_BITCOIN_REGTEST_ACTIVE: "1"
+      LND_BITCOIN_DEFAULTCHANCONFREQUENCY: "1"
+      LND_RPCLISTEN: "0.0.0.0:10009"
+      LND_RESTLISTEN: "0.0.0.0:8080"
+      LND_TLSCERTPATH: "/root/.lnd/tls.cert"
+      LND_TLSKEYPATH: "/root/.lnd/tls.key"
+      LND_DATADIR: "/root/.lnd"
+    ports:
+      - "10009:10009"  # gRPC
+      - "8081:8080"     # REST API (needs different port than backend)
+      - "9735:9735"     # P2P
+    volumes:
+      - lnd_data:/root/.lnd
+    depends_on:
+      - bitcoind
+    entrypoint: ["sh", "-c", "lnd --bitcoin.regtest --bitcoin.node=bitcoind --bitcoind.rpchost=bitcoind:18443 --bitcoind.rpcuser=bitcoin --bitcoind.rpcpass=bitcoin"]
+
+  bitcoind:
+    image: btcpayserver/bitcoin:26.0
+    container_name: escrow-bitcoind
+    environment:
+      BITCOIN_NETWORK: regtest
+      BITCOIN_EXTRA_ARGS: |
+        -regtest
+        -server
+        -rpcuser=bitcoin
+        -rpcpassword=bitcoin
+        -rpcallowip=0.0.0.0/0
+        -rpcbind=0.0.0.0
+        -zmqpubrawblock=tcp://0.0.0.0:28332
+        -zmqpubrawtx=tcp://0.0.0.0:28333
+    ports:
+      - "18443:18443"  # Regtest RPC
+      - "28332:28332"  # ZMQ
+      - "28333:28333"  # ZMQ
+    volumes:
+      - bitcoind_data:/data
+    healthcheck:
+      test: ["CMD", "bitcoin-cli", "-regtest", "-rpcuser=bitcoin", "-rpcpassword=bitcoin", "getblockcount"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: escrow-backend
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: escrow_user
+      DB_PASSWORD: escrow_password_change_me
+      DB_NAME: escrow_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      LND_HOST: lnd
+      LND_PORT: 10009
+      BITCOIN_NETWORK: regtest
+      SERVER_PORT: 8080
+      SERVER_HOST: 0.0.0.0
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      lnd:
+        condition: service_started
+    volumes:
+      - ./backend:/app
+      - go_mod_cache:/go/pkg/mod
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: escrow-web
+    ports:
+      - "3000:3000"
+    environment:
+      REACT_APP_API_URL: http://localhost:8080
+      REACT_APP_LN_NETWORK: testnet
+    depends_on:
+      - backend
+    volumes:
+      - ./web/src:/app/src
+
+volumes:
+  postgres_data:
+  lnd_data:
+  bitcoind_data:
+  go_mod_cache:
+
+networks:
+  default:
+    name: escrow-network

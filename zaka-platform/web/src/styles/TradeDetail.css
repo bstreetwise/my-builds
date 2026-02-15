@@ -1,0 +1,224 @@
+.trade-detail-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.trade-detail-container h1 {
+  margin-bottom: 2rem;
+  color: #333;
+}
+
+.trade-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.trade-card,
+.participants-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.trade-card h2,
+.participants-card h2 {
+  margin-bottom: 1rem;
+  color: #f0ad4e;
+  font-size: 1.2rem;
+}
+
+.trade-card p {
+  margin-bottom: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.trade-card strong {
+  color: #333;
+}
+
+.status-open {
+  color: #3498db;
+  font-weight: bold;
+}
+
+.status-matched {
+  color: #f39c12;
+  font-weight: bold;
+}
+
+.status-escrow_locked {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+.status-fiat_sent {
+  color: #16a085;
+  font-weight: bold;
+}
+
+.status-settled {
+  color: #27ae60;
+  font-weight: bold;
+}
+
+.status-disputed {
+  color: #c0392b;
+  font-weight: bold;
+}
+
+.participant {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: #f9f9f9;
+  border-left: 3px solid #f0ad4e;
+}
+
+.participant small {
+  display: block;
+  margin-top: 0.5rem;
+  color: #666;
+}
+
+.escrow-flow {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+}
+
+.escrow-flow h2 {
+  color: #f0ad4e;
+  margin-bottom: 1.5rem;
+}
+
+.flow-steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.step {
+  flex: 1;
+  text-align: center;
+  padding: 1rem;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background: #f9f9f9;
+  transition: all 0.3s;
+}
+
+.step.active {
+  border-color: #f0ad4e;
+  background: rgba(240, 173, 78, 0.1);
+}
+
+.step.done {
+  border-color: #27ae60;
+  background: rgba(39, 174, 96, 0.1);
+}
+
+.step-num {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #f0ad4e;
+  margin-bottom: 0.5rem;
+}
+
+.action-section {
+  background: white;
+  padding: 2rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+}
+
+.action-section h2 {
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.action-btn {
+  padding: 0.75rem 1.5rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin: 0.5rem 0;
+  transition: all 0.3s;
+}
+
+.action-btn.primary {
+  background-color: #27ae60;
+  color: white;
+}
+
+.action-btn.primary:hover {
+  background-color: #229954;
+}
+
+.action-btn.secondary {
+  background-color: #3498db;
+  color: white;
+}
+
+.action-btn.secondary:hover {
+  background-color: #2980b9;
+}
+
+.action-btn.warning {
+  background-color: #f39c12;
+  color: white;
+}
+
+.action-btn.warning:hover {
+  background-color: #e67e22;
+}
+
+.action-btn.danger {
+  background-color: #d9534f;
+  color: white;
+}
+
+.action-btn.danger:hover {
+  background-color: #c9302c;
+}
+
+.seller-action,
+.buyer-action,
+.dispute-section,
+.cancel-section {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #f9f9f9;
+  border-left: 4px solid #f0ad4e;
+}
+
+.success-message {
+  background: #d4edda;
+  color: #155724;
+  padding: 1rem;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.expiry {
+  color: #e74c3c;
+  font-weight: bold;
+  margin-top: 1rem;
+}
+
+@media (max-width: 768px) {
+  .trade-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .flow-steps {
+    flex-direction: column;
+  }
+}
